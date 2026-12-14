@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEEDY - Sweet World</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#10091d;color:white}
+header{padding:22px;background:linear-gradient(135deg,#4c1685,#a855f7,#261044);text-align:center}
+header h1{font-size:36px;margin:5px;color:#fff}
+header p{letter-spacing:4px}
+nav{display:flex;justify-content:center;gap:10px;padding:15px;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:12px 17px;font-weight:bold;cursor:pointer}
+nav button{background:#32164e;color:white}
+main{max-width:950px;margin:auto;padding:15px}
+.hero{text-align:center;padding:30px 10px}
+.hero h2{font-size:30px;color:#d9a7ff}
+.globe{width:145px;height:145px;margin:20px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e9c8ff,#8b35d5 45%,#32104e 75%);box-shadow:0 0 35px #a855f7;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotateY(360deg)}}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#241435;border:1px solid #7540a0;border-radius:20px;padding:20px;text-align:center}
+.candy{font-size:65px;padding:20px}
+.purple{color:#d8a4ff}
+.green{color:#8df5a4}
+.add{background:#a855f7;color:white;width:100%;margin-top:12px}
+.greenbtn{background:#269c58}
+.panel{background:#241435;border-radius:18px;padding:20px;margin:15px 0}
+input,textarea{width:100%;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #9870b5;background:#160d21;color:white}
+.hidden{display:none}
+.order{padding:12px;border-bottom:1px solid #76528d}
+footer{text-align:center;padding:30px;color:#c9a8e8}
+</style>
+</head>
+<body>
+<header>
+<h1>💜 WEEDY 💚</h1>
+<p>SWEET WORLD</p>
+</header>
+<nav>
+<button onclick="show('shop')">🏠 Boutique</button>
+<button onclick="show('cart')">🛒 Panier (<span id="count">0</span>)</button>
+<button onclick="show('admin')">📊 Dashboard</button>
+</nav>
+<main>
+<section id="shop">
+<div class="hero">
+<h2>Bienvenue chez WEEDY !</h2>
+<p>Un monde de douceurs et de couleurs.</p>
+<div class="globe"></div>
+<p>🌍 SWEET WORLD 🌍</p>
+</div>
+<div class="products">
+<div class="card">
+<div class="candy">🍬</div>
+<h2 class="purple">WEEDY PURPLE</h2>
+<p>Notre collection violette.</p>
+<p>Prix : à définir</p>
+<button class="add" onclick="add('WEEDY PURPLE')">Ajouter au panier</button>
+</div>
+<div class="card">
+<div class="candy">🍏</div>
+<h2 class="green">WEEDY GREEN</h2>
+<p>Notre collection verte.</p>
+<p>Prix : à définir</p>
+<button class="add greenbtn" onclick="add('WEEDY GREEN')">Ajouter au panier</button>
+</div>
+</div>
+</section>
+
+<section id="cart" class="hidden">
+<div class="panel">
+<h2>🛒 Mon panier</h2>
+<div id="items"></div>
+<p id="empty">Ton panier est vide.</p>
+<h3>Coordonnées pour commander</h3>
+<input id="customer" placeholder="Ton nom">
+<input id="phone" placeholder="Ton numéro de téléphone">
+<textarea id="address" placeholder="Adresse de livraison"></textarea>
+<button class="add" onclick="order()">Envoyer ma commande</button>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="panel">
+<h2>📊 WEEDY Dashboard</h2>
+<p>Gestion des commandes enregistrées sur cet appareil.</p>
+<div class="globe"></div>
+<h3>🌍 Globe WEEDY</h3>
+<p>Commandes : <b id="total">0</b></p>
+<h3>📦 Liste des commandes</h3>
+<div id="orders"></div>
+<button class="add" onclick="showOrders()">Actualiser</button>
+</div>
+</section>
+</main>
+<footer>💜 WEEDY SWEET WORLD 💚<br>Merci pour ta visite !</footer>
+
+<script>
+let cart=[];
+let orders=JSON.parse(localStorage.getItem('weedy_orders')||'[]');
+
+function show(id){
+['shop','cart','admin'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+if(id==='cart')showCart();
+if(id==='admin')showOrders();
+}
+function add(name){
+cart.push(name);
+document.getElementById('count').textContent=cart.length;
+alert(name+' ajouté au panier !');
+}
+function showCart(){
+document.getElementById('items').innerHTML=cart.map((x,i)=>
+'<div class="order">'+x+' <button onclick="removeItem('+i+')">Retirer</button></div>').join('');
+document.getElementById('empty').style.display=cart.length?'none':'block';
+}
+function removeItem(i){
+cart.splice(i,1);
+document.getElementById('count').textContent=cart.length;
+showCart();
+}
+function order(){
+let name=document.getElementById('customer').value.trim();
+let phone=document.getElementById('phone').value.trim();
+let address=document.getElementById('address').value.trim();
+if(!cart.length||!name||!phone||!address){
+alert('Remplis tes coordonnées et ajoute un bonbon au panier.');
+return;
+}
+orders.push({name,phone,address,products:[...cart],date:new Date().toLocaleString('fr-FR')});
+localStorage.setItem('weedy_orders',JSON.stringify(orders));
+cart=[];
+document.getElementById('count').textContent=0;
+alert('Commande enregistrée sur cet appareil !');
+show('shop');
+}
+function showOrders(){
+orders=JSON.parse(localStorage.getItem('weedy_orders')||'[]');
+document.getElementById('total').textContent=orders.length;
+document.getElementById('orders').innerHTML=orders.map(o=>
+'<div class="order"><b>'+o.name+'</b><br>'+o.phone+'<br>'+o.address+'<br>'+o.products.join(', ')+'<br>'+o.date+'</div>').join('')||'Aucune commande pour le moment.';
+}
+</script>
+</body>
+</html>
